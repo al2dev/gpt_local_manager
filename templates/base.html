@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Local OpenAI Manager</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    <style>
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #c1c1c1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #a8a8a8; }
+        .htmx-indicator{ display:none; }
+        .htmx-request .htmx-indicator{ display:inline; }
+        .htmx-request.htmx-indicator{ display:inline; }
+    </style>
+</head>
+<body class="bg-gray-100 h-screen overflow-hidden text-sm text-gray-800" hx-ext="event-header">
+
+    <div class="grid grid-cols-[250px_1fr_300px] h-full">
+
+        <!-- Left: Chat List -->
+        <div class="bg-gray-900 text-gray-100 flex flex-col border-r border-gray-700">
+            <div class="p-4 border-b border-gray-700 flex justify-between items-center">
+                <h1 class="font-bold text-lg">My Chats</h1>
+                <button hx-post="/chats" hx-target="#chat-list" hx-swap="innerHTML"
+                        class="bg-blue-600 hover:bg-blue-500 text-white px-2 py-1 rounded text-xs">
+                    + New
+                </button>
+            </div>
+            <div id="chat-list" class="flex-1 overflow-y-auto" hx-get="/chats" hx-trigger="load, chatDeleted from:body">
+                <div class="p-4 text-gray-500 text-center">Loading...</div>
+            </div>
+        </div>
+
+        <!-- Center: Messages -->
+         <div id="center-pane" class="flex flex-col bg-white h-full relative overflow-hidden">
+            <div class="flex-1 flex items-center justify-center text-gray-400">
+                <p>Select a chat or create a new one.</p>
+            </div>
+        </div>
+
+        <!-- Right: Context -->
+        <div id="right-pane" class="bg-gray-50 border-l border-gray-200 flex flex-col h-full overflow-y-auto p-4">
+            <div class="text-gray-400 text-center mt-10">
+                Select a chat to edit context.
+            </div>
+        </div>
+    </div>
+
+<script>
+        function scrollToBottom() {
+            const container = document.getElementById('messages-container');
+            if (container) {
+                // Ставим скролл в самый низ
+                container.scrollTop = container.scrollHeight;
+            }
+        }
+
+        // Событие afterSettle происходит когда DOM полностью обновился и классы применились
+        document.body.addEventListener('htmx:afterSettle', function(evt) {
+            // Проверяем, затронуло ли обновление зону чата
+            if(evt.target.id === 'messages-container' || evt.target.id === 'center-pane') {
+                scrollToBottom();
+            }
+        });
+
+        // Также скроллим при ручном событии (если понадобится)
+        document.body.addEventListener('loadChat', scrollToBottom);
+    </script>
+</body>
+</html>

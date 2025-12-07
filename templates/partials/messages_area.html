@@ -1,0 +1,20 @@
+{% for msg in messages %}
+    {% if msg.role == 'user' %}
+    <div class="flex justify-end">
+        <div class="bg-blue-600 text-white rounded-lg rounded-br-none py-2 px-3 max-w-[80%] shadow-sm">
+            <div class="whitespace-pre-wrap font-sans text-sm">{{ msg.content }}</div>
+        </div>
+    </div>
+    {% elif msg.role == 'assistant' %}
+    <div class="flex justify-start">
+        <div class="bg-gray-100 border border-gray-200 text-gray-800 rounded-lg rounded-bl-none py-2 px-3 max-w-[80%] shadow-sm">
+            <div class="font-bold text-xs text-gray-500 mb-1">AI</div>
+            <div class="whitespace-pre-wrap font-sans text-sm leading-relaxed">{{ msg.content }}</div>
+        </div>
+    </div>
+    {% else %}
+    <div class="text-center text-xs text-gray-400 italic my-2">
+        System: {{ msg.content }}
+    </div>
+    {% endif %}
+{% endfor %}
